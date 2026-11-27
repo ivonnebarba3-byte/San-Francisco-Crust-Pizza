@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Francisco Crust Pizza - BI</title>
+<style>
+body{font-family:Segoe UI,sans-serif;background:#f1f5f9;color:#1e293b;margin:0;padding-bottom:30px}
+header{background:#0f172a;color:#fff;padding:15px 24px;display:flex;justify-content:space-between;align-items:center}
+.w{max-width:1200px;margin:16px auto;padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.c{background:#fff;border-radius:8px;padding:16px;border:1px solid #cbd5e1}
+.u{border:2px solid #10b981;background:#ecfdf5}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:8px}
+.b{background:#059669;color:#fff;border:0;padding:10px;border-radius:6px;font-weight:700;cursor:pointer;width:100%}
+.k{border-left:5px solid #2563eb;padding:12px}
+.k small{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700}
+.k h2{margin:4px 0 0;font-size:22px}
+select,input{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:5px;font-size:12px}
+.ai{background:#0f172a;color:#fff}
+.ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}
+.ai-card{background:#1e293b;border:1px solid #334155;border-radius:6px;padding:10px;font-size:12px;line-height:1.45}
+.ai-card b{display:block;margin-bottom:4px;font-size:12px}
+.bar{margin-bottom:8px;font-size:12px}
+.bar-t{display:flex;justify-content:space-between;font-weight:600}
+.bar-bg{background:#e2e8f0;height:10px;border-radius:5px;overflow:hidden;margin-top:2px}
+.bar-f{height:100%;background:#2563eb}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+</style>
+</head>
+<body>
+<header><h3>🍕 San Francisco Crust Pizza — Dashboard BI</h3><span id="tg" style="background:#f59e0b;color:#000;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700">Demo</span></header>
+<div class="w">
+  <div class="c u">
+    <strong style="color:#065f46">1. Sube tus 3 archivos de Excel (.xlsx) o CSV:</strong>
+    <div class="g">
+      <div><label style="font-size:12px"><b>Ventas (.xlsx / .csv)</b></label><input type="file" id="fs" accept=".xlsx,.csv"></div>
+      <div><label style="font-size:12px"><b>Clientes (.xlsx / .csv)</b></label><input type="file" id="fc" accept=".xlsx,.csv"></div>
+      <div><label style="font-size:12px"><b>Productos (.xlsx / .csv)</b></label><input type="file" id="fp" accept=".xlsx,.csv"></div>
+      <div style="display:flex;align-items:end"><button class="b" onclick="cargar()">▶ Actualizar Dashboard</button></div>
+    </div>
+    <p id="ms" style="margin-top:8px;font-size:12px;font-weight:700;color:#065f46"></p>
+  </div>
+  <div class="c">
+    <strong style="font-size:13px">2. Filtros Ejecutivos</strong>
+    <div class="g">
+      <div><label style="font-size:11px">Inicio</label><input type="date" id="d1" onchange="filtrar()"></div>
+      <div><label style="font-size:11px">Fin</label><input type="date" id="d2" onchange="filtrar()"></div>
+      <div><label style="font-size:11px">Ciudad</label><select id="sc" onchange="filtrar()"><option value="">Todas</option></select></div>
+      <div><label style="font-size:11px">Sucursal</label><select id="sb" onchange="filtrar()"><option value="">Todas</option></select></div>
+      <div><label style="font-size:11px">Segmento</label><select id="sg" onchange="filtrar()"><option value="">Todos</option></select></div>
+      <div><label style="font-size:11px">Producto</label><select id="sp" onchange="filtrar()"><option value="">Todos</option></select></div>
+    </div>
+  </div>
+  <div class="g">
+    <div class="c k"><small>Ventas Totales</small><h2 id="kv">$0</h2></div>
+    <div class="c k" style="border-color:#059669"><small>Utilidad Bruta</small><h2 id="ku" style="color:#059669">$0</h2></div>
+    <div class="c k" style="border-color:#0d9488"><small>Margen Bruto</small><h2 id="km">0%</h2></div>
+    <div class="c k" style="border-color:#d97706"><small>Ticket Promedio</small><h2 id="kt">$0</h2></div>
+    <div class="c k" style="border-color:#4f46e5"><small>Clientes</small><h2 id="kc">0</h2></div>
+    <div class="c k" style="border-color:#e11d48"><small>Transacciones</small><h2 id="kx">0</h2></div>
+  </div>
+  <div class="c ai">
+    <strong>✨ Asistente Ejecutivo de IA — Diagnóstico y Acciones Recomendadas</strong>
+    <div id="ai" style="font-size:13px;margin:8px 0;line-height:1.4"></div>
+    <small style="color:#fde68a">⚠️ Las recomendaciones de IA deben ser analizadas críticamente por el equipo directivo antes de tomar decisiones.</small>
+  </div>
+  <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(350px,1fr))">
+    <div class="c"><h4>Top 8 Productos ($)</h4><div id="gp" style="margin-top:10px"></div></div>
+    <div class="c"><h4>Ventas por Ciudad ($)</h4><div id="gc" style="margin-top:10px"></div></div>
+    <div class="c"><h4>Ventas por Sucursal ($)</h4><div id="gb" style="margin-top:10px"></div></div>
+    <div class="c"><h4>Ventas por Segmento ($)</h4><div id="gs" style="margin-top:10px"></div></div>
+  </div>
+  <div class="c" style="overflow-x:auto">
+    <h4>Rentabilidad por Producto</h4>
+    <table><thead><tr><th>Producto</th><th>Categoría</th><th>Unid.</th><th>Ventas</th><th>Utilidad</th><th>Margen</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+<script>
+let P = new Array({Producto_ID:'P001',Categoria:'Pizzas',Producto:'Pepperoni',Tamaño:'M',Costo_USD:'6,38',Precio_Venta_USD:'14,31'},{Producto_ID:'P002',Categoria:'Pizzas',Producto:'Pepperoni',Tamaño:'L',Costo_USD:'6,95',Precio_Venta_USD:'15,09'});
+let C = new Array({Cliente_ID:'C00001',Segmento:'Estudiante'},{Cliente_ID:'C00002',Segmento:'Profesional'});
+let V = new Array({VentaID:'V1',Fecha:'2024-01-28',Ciudad:'Dallas',Sucursal:'Dallas Downtown',Cliente_ID:'C00001',Producto_ID:'P001',Cantidad:'2',Venta_Neta:'28,62',Utilidad_Bruta:'15,86'},{VentaID:'V2',Fecha:'2024-01-17',Ciudad:'Houston',Sucursal:'Houston Central',Cliente_ID:'C00002',Producto_ID:'P002',Cantidad:'3',Venta_Neta:'45,27',Utilidad_Bruta:'24,42'});
+let D = new Array(), F = new Array();
+const norm = s => {
+  let t = String(s||'').toLowerCase().trim().split('á').join('a').split('é').join('e').split('í').join('i').split('ó').join('o').split('ú').join('u').split('ñ').join('n');
+  let out = '';
+  for(let i=0; i<t.length; i++){ let c=t.charCodeAt(i); if((c>=97&&c<=122)||(c>=48&&c<=57)) out+=t.charAt(i); }
+  return out;
+};
+
+const num = v => {
+  if(typeof v==='number') return isNaN(v)?0:v;
+  if(!v) return 0;
+  let s = String(v).split('$').join('').split(' ').join('').trim();
+  if(s.includes(',')&&s.includes('.')) s=s.split('.').join('').replace(',','.');
+  else if(s.includes(',')) s=s.replace(',','.');
+  return parseFloat(s)||0;
+};
+
+const col = (o, ...lista) => {
+  if(!o) return '';
+  let keys = Object.keys(o), norms = lista.map(norm);
+  for(let a of norms) for(let k of keys) if(norm(k)===a){ let v=Reflect.get(o,k); if(v!==''&&v!=null) return v; }
+  for(let a of norms) for(let k of keys) if(a.length>=3 && norm(k).includes(a)){ let v=Reflect.get(o,k); if(v!==''&&v!=null) return v; }
+  return '';
+};
+
+const fechaFmt = v => {
+  if(!v) return '';
+  let n = Number(v);
+  if(!isNaN(n) && n>20000 && n<80000) return new Date(Math.round((n-25569)*86400*1000)).toISOString().split('T').at(0);
+  let s = String(v).split(' ').at(0).trim(), p = s.split(s.includes('/')?'/':'-');
+  return (p.length===3 && p.at(2).length===4) ? p.at(2)+'-'+p.at(1).padStart(2,'0')+'-'+p.at(0).padStart(2,'0') : s;
+};
+
+function csv(t){
+  let ls=t.split(String.fromCharCode(13)).join('').split(String.fromCharCode(10)).map(l=>l.trim()).filter(l=>l);
+  if(ls.length<2) return new Array();
+  let sep=ls.at(0).split(';').length>ls.at(0).split(',').length?';':',';
+  let hs=ls.at(0).split(sep).map(h=>h.split('"').join('').trim());
+  return ls.slice(1).map(l=>{ let cs=l.split(sep), o={}; hs.forEach((h,i)=>{ if(h) Reflect.set(o,h,(cs.at(i)||'').split('"').join('').trim()); }); return o; });
+}
+
+async function xlsx(buf){
+  let view=new DataView(buf), bytes=new Uint8Array(buf), zip=new Map(), pos=0;
+  while(pos+30<bytes.length && view.getUint32(pos,true)===0x04034b50){
+    let fl=view.getUint16(pos+6,true), mt=view.getUint16(pos+8,true), cs=view.getUint32(pos+18,true), nl=view.getUint16(pos+26,true), el=view.getUint16(pos+28,true);
+    let nm=new TextDecoder('utf-8').decode(bytes.slice(pos+30,pos+30+nl)), st=pos+30+nl+el;
+    if((fl&8)!==0 && cs===0){ let sp=st; while(sp+16<bytes.length && view.getUint32(sp,true)!==0x08074b50) sp++; cs=view.getUint32(sp+8,true); pos=sp+16; }
+    else pos=st+cs;
+    let raw=bytes.slice(st,st+cs);
+    if(nm.endsWith('.xml')){
+      let tx=mt===0?new TextDecoder('utf-8').decode(raw):'';
+      if(mt===8){ let ds=new DecompressionStream('deflate-raw'), w=ds.writable.getWriter(); w.write(raw); w.close(); tx=new TextDecoder('utf-8').decode(await new Response(ds.readable).arrayBuffer()); }
+      zip.set(nm,tx);
+    }
+  }
+  let parser=new DOMParser(), ss=new Array(), ssXml=zip.get('xl/sharedStrings.xml');
+  if(ssXml){
+    let si=parser.parseFromString(ssXml,'application/xml').getElementsByTagName('si');
+    for(let i=0;i<si.length;i++){ let t=si.item(i).getElementsByTagName('t'), s=''; for(let j=0;j<t.length;j++) s+=t.item(j).textContent||''; ss.push(s); }
+  }
+  let shXml=zip.get('xl/worksheets/sheet1.xml');
+  if(!shXml) zip.forEach((v,k)=>{ if(!shXml && k.startsWith('xl/worksheets/sheet')) shXml=v; });
+  if(!shXml) return new Array();
+  let rows=parser.parseFromString(shXml,'application/xml').getElementsByTagName('row'), mat=new Array();
+  for(let r=0;r<rows.length;r++){
+    let cells=rows.item(r).getElementsByTagName('c'), fm=new Map(), mx=0;
+    for(let c=0;c<cells.length;c++){
+      let cell=cells.item(c), ref=cell.getAttribute('r')||'', letR='';
+      for(let z=0;z<ref.length;z++){ let cd=ref.charCodeAt(z); if(cd>=65&&cd<=90) letR+=ref.charAt(z); }
+      let ci=0; for(let x=0;x<letR.length;x++) ci=ci*26+(letR.charCodeAt(x)-64); ci=letR?ci-1:c;
+      if(ci>mx) mx=ci;
+      let tp=cell.getAttribute('t'), vn=cell.getElementsByTagName('v').item(0), val=vn?vn.textContent:'';
+      if(tp==='s'&&val!=='') val=ss.at(parseInt(val,10))||'';
+      else if(tp==='inlineStr'){ let isn=cell.getElementsByTagName('t').item(0); val=isn?isn.textContent:''; }
+      fm.set(ci,val);
+    }
+    let arr=new Array(); for(let k=0;k<=mx;k++) arr.push(fm.has(k)?fm.get(k):''); mat.push(arr);
+  }
+  if(mat.length<2) return new Array();
+  let hIdx=0;
+  for(let r=0;r<Math.min(mat.length,8);r++){ if(mat.at(r).filter(x=>String(x).trim()!=='').length>=2){ hIdx=r; break; } }
+  let hd=mat.at(hIdx), out=new Array();
+  for(let i=hIdx+1;i<mat.length;i++){
+    let f=mat.at(i), o={}, ok=false;
+    for(let h=0;h<hd.length;h++){ let cn=String(hd.at(h)||('Col_'+h)).trim(), cv=f.at(h)!==undefined?f.at(h):''; if(cv!=='') ok=true; Reflect.set(o,cn,cv); }
+    if(ok) out.push(o);
+  }
+  return out;
+}
+
+function leer(f){
+  return new Promise((res,rej)=>{
+    if(!f) return res(null);
+    let r=new FileReader();
+    if(f.name.toLowerCase().endsWith('.xlsx')){ r.onload=async e=>{ try{res(await xlsx(e.target.result));}catch(er){rej(er);} }; r.onerror=rej; r.readAsArrayBuffer(f); }
+    else { r.onload=e=>{ try{res(csv(e.target.result));}catch(er){rej(er);} }; r.onerror=rej; r.readAsText(f,'ISO-8859-1'); }
+  });
+}
+async function cargar(){
+  let fs=document.getElementById('fs').files.item(0), fc=document.getElementById('fc').files.item(0), fp=document.getElementById('fp').files.item(0);
+  if(!fs&&!fc&&!fp){ alert('Selecciona al menos un archivo.'); return; }
+  let ms=document.getElementById('ms'); ms.textContent='⏳ Procesando archivos...';
+  try{
+    let r=await Promise.all(new Array(leer(fs),leer(fc),leer(fp)));
+    if(r.at(0)&&r.at(0).length) V=r.at(0);
+    if(r.at(1)&&r.at(1).length) C=r.at(1);
+    if(r.at(2)&&r.at(2).length) P=r.at(2);
+    document.getElementById('tg').textContent='Datos Reales';
+    document.getElementById('tg').style.background='#10b981';
+    document.getElementById('tg').style.color='#fff';
+    ms.textContent='✅ Cargado: '+V.length+' ventas, '+C.length+' clientes, '+P.length+' productos.';
+    armar();
+  }catch(e){ ms.textContent='❌ Error: '+e.message; }
+}
+
+function armar(){
+  let pm=new Map(), cm=new Map();
+  P.forEach(p=>{
+    let id=String(col(p,'producto_id','id_producto','product_id','cod_producto','codigo_producto','sku','codigo','id')).trim();
+    if(id){
+      let tm=col(p,'tamano','tamaño','size','medida','presentacion');
+      let nom=col(p,'producto','nombre_producto','nombre','product_name','descripcion','pizza','item','articulo')||id;
+      pm.set(id,{ n:(String(nom).startsWith(id)?nom:id+' - '+nom)+(tm?' ('+tm+')':''), c:col(p,'categoria','tipo','linea','category','familia','grupo')||'General', co:num(col(p,'costo_usd','costo','costo_unitario','cost','unit_cost')), pr:num(col(p,'precio_venta_usd','precio','precio_unitario','price','unit_price','pvp')) });
+    }
+  });
+  C.forEach(c=>{
+    let id=String(col(c,'cliente_id','id_cliente','customer_id','cod_cliente','codigo_cliente','codigo','id')).trim();
+    if(id) cm.set(id,{ sg:col(c,'segmento','tipo_cliente','categoria','perfil','segment','grupo')||'General', ci:col(c,'ciudad','city','zona','plaza','ubicacion')||'' });
+  });
+  D = V.map((v,i)=>{
+    let pid=String(col(v,'producto_id','id_producto','product_id','cod_producto','sku','producto','codigo')).trim();
+    let cid=String(col(v,'cliente_id','id_cliente','customer_id','cod_cliente','cliente')).trim();
+    let pr=pm.get(pid)||{n:pid||'Producto',c:'General',co:0,pr:0}, cl=cm.get(cid)||{sg:'General',ci:''};
+    let q=num(col(v,'cantidad','unidades','qty','quantity','cant','volumen'))||1;
+    let vn=col(v,'venta_neta','total_venta','ventas','venta','total','ingresos','ingreso','monto','importe','sales','revenue');
+    let ub=col(v,'utilidad_bruta','utilidad','ganancia','beneficio','profit','margen_bruto');
+    let ct=col(v,'costo_total','costo','cost','total_cost');
+    let s=vn!==''?num(vn):q*pr.pr, u=ub!==''?num(ub):(s-(ct!==''?num(ct):q*pr.co));
+    return { id:col(v,'ventaid','venta_id','id_venta','orden','ticket','factura','order_id','transaccion')||i, f:fechaFmt(col(v,'fecha','date','fecha_venta','order_date','dia')), ci:col(v,'ciudad','city','zona','plaza','ubicacion','region')||cl.ci||'N/A', su:col(v,'sucursal','tienda','local','branch','store','agencia')||'N/A', cid:cid||i, sg:col(v,'segmento','tipo_cliente','segment')||cl.sg||'General', pr:pr.n, ca:col(v,'categoria','category')||pr.c, q:q, s:s, u:u };
+  });
+  let ll=(id,a,t)=>{ let e=document.getElementById(id); e.innerHTML='<option value="">'+t+'</option>'; Array.from(new Set(a)).filter(Boolean).sort().forEach(x=>e.innerHTML+='<option value="'+x+'">'+x+'</option>'); };
+  ll('sc',D.map(x=>x.ci),'Todas'); ll('sb',D.map(x=>x.su),'Todas'); ll('sg',D.map(x=>x.sg),'Todos'); ll('sp',D.map(x=>x.pr),'Todos');
+  filtrar();
+}
+
+function filtrar(){
+  let d1=document.getElementById('d1').value, d2=document.getElementById('d2').value, sc=document.getElementById('sc').value, sb=document.getElementById('sb').value, sg=document.getElementById('sg').value, sp=document.getElementById('sp').value;
+  F = D.filter(x=>(!d1||x.f>=d1)&&(!d2||x.f<=d2)&&(!sc||x.ci===sc)&&(!sb||x.su===sb)&&(!sg||x.sg===sg)&&(!sp||x.pr===sp));
+  pintar();
+}
+
+const fmt = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function pintar(){
+  let vs=F.reduce((a,x)=>a+x.s,0), us=F.reduce((a,x)=>a+x.u,0), mg=vs>0?(us/vs)*100:0;
+  let tr=new Set(F.map(x=>x.id)).size, cl=new Set(F.map(x=>x.cid)).size, tk=tr>0?vs/tr:0;
+  document.getElementById('kv').textContent=fmt(vs); document.getElementById('ku').textContent=fmt(us);
+  document.getElementById('km').textContent=mg.toFixed(1)+'%'; document.getElementById('kt').textContent=fmt(tk);
+  document.getElementById('kc').textContent=cl.toLocaleString('en-US'); document.getElementById('kx').textContent=tr.toLocaleString('en-US');
+  const grp = k => { let m=new Map(); F.forEach(x=>m.set(Reflect.get(x,k),(m.get(Reflect.get(x,k))||0)+x.s)); return Array.from(m.entries()).sort((a,b)=>b.at(1)-a.at(1)); };
+  const bars = (id,arr,c) => { let mx=arr.length?arr.at(0).at(1):1; document.getElementById(id).innerHTML=arr.map(x=>'<div class="bar"><div class="bar-t"><span>'+x.at(0)+'</span><span>'+fmt(x.at(1))+'</span></div><div class="bar-bg"><div class="bar-f" style="width:'+Math.round((x.at(1)/mx)*100)+'%;background:'+c+'"></div></div></div>').join(''); };
+  let tp=grp('pr'), tc=grp('ci'), tb=grp('su'), ts=grp('sg');
+  bars('gp',tp.slice(0,8),'#2563eb'); bars('gc',tc,'#0d9488'); bars('gb',tb.slice(0,10),'#059669'); bars('gs',ts,'#4f46e5');
+  let pm=new Map();
+  F.forEach(x=>{ let o=pm.get(x.pr)||{c:x.ca,q:0,s:0,u:0}; o.q+=x.q; o.s+=x.s; o.u+=x.u; pm.set(x.pr,o); });
+  let prodSorted=Array.from(pm.entries()).sort((a,b)=>b.at(1).s-a.at(1).s);
+  document.getElementById('tb').innerHTML=prodSorted.map(x=>{ let m=x.at(1).s>0?(x.at(1).u/x.at(1).s)*100:0; return '<tr><td><strong>'+x.at(0)+'</strong></td><td>'+x.at(1).c+'</td><td>'+x.at(1).q+'</td><td>'+fmt(x.at(1).s)+'</td><td style="color:#059669;font-weight:700">'+fmt(x.at(1).u)+'</td><td>'+m.toFixed(1)+'%</td></tr>'; }).join('');
+
+  // Diagnóstico + Recomendaciones Accionables de IA
+  if(!F.length){
+    document.getElementById('ai').innerHTML='<p style="margin:6px 0;color:#cbd5e1">No hay datos con los filtros seleccionados. Ajusta el rango de fechas o limpia los filtros para obtener recomendaciones estratégicas.</p>';
+    return;
+  }
+  let l1=tp.at(0)||new Array('N/A',0), l2=tc.at(0)||new Array('N/A',0), l3=ts.at(0)||new Array('N/A',0);
+  let pLow=tp.length>1?tp.at(tp.length-1):null, cLow=tc.length>1?tc.at(tc.length-1):null;
+
+  // Acción 1: Rentabilidad y Margen
+  let t1='', a1='';
+  if(mg<55){
+    t1='⚠️ Protección de Margen Operativo';
+    a1='El margen actual (<strong>'+mg.toFixed(1)+'%</strong>) está por debajo de la meta del 55%. <strong>Acción recomendada:</strong> Auditar los descuentos aplicados en <strong>'+l2.at(0)+'</strong>, revisar el desperdicio de insumos y ajustar precios en productos de baja contribución.';
+  }else if(mg>=62){
+    t1='📈 Capitalización de Alto Margen';
+    a1='Rentabilidad sobresaliente (<strong>'+mg.toFixed(1)+'%</strong>). <strong>Acción recomendada:</strong> Aprovechar este colchón de utilidad para lanzar promociones de volumen (ej. 2x1 en días valle o bebida gratis) sin comprometer el margen neto.';
+  }else{
+    t1='⚖️ Optimización de Mezcla de Productos';
+    a1='Margen saludable (<strong>'+mg.toFixed(1)+'%</strong>). <strong>Acción recomendada:</strong> Destacar <strong>'+l1.at(0)+'</strong> en la portada del menú y ofrecer complementos de alto margen (entradas o bebidas) al cierre de cada orden.';
+  }
+
+  // Acción 2: Ticket Promedio y Segmento
+  let t2='', a2='';
+  if(tk<28){
+    t2='🛒 Estrategia de Upselling y Combos';
+    a2='El ticket promedio (<strong>'+fmt(tk)+'</strong>) tiene oportunidad de crecimiento. <strong>Acción recomendada:</strong> Diseñar combos dirigidos al segmento <strong>'+l3.at(0)+'</strong> (pizza grande + complemento + refresco) con un precio ancla superior a $32.';
+  }else{
+    t2='💎 Retención y Fidelización de Clientes';
+    a2='Ticket promedio sólido (<strong>'+fmt(tk)+'</strong>). <strong>Acción recomendada:</strong> Activar un programa de puntos o cupón de recompra dirigido al segmento <strong>'+l3.at(0)+'</strong> para incrementar su frecuencia mensual de compra.';
+  }
+
+  // Acción 3: Expansión de Plaza y Portafolio
+  let a3='';
+  if(pLow && cLow){
+    a3='Replicar las campañas comerciales de <strong>'+l2.at(0)+'</strong> en <strong>'+cLow.at(0)+'</strong> (plaza con menor tracción) y evaluar si <strong>'+pLow.at(0)+'</strong> requiere promoción cruzada o renovación de receta.';
+  }else if(pLow){
+    a3='Impulsar la venta cruzada vinculando el producto estrella <strong>'+l1.at(0)+'</strong> con <strong>'+pLow.at(0)+'</strong> mediante combos de degustación para equilibrar la rotación de inventario.';
+  }else{
+    a3='Consolidar el liderazgo de <strong>'+l1.at(0)+'</strong> en <strong>'+l2.at(0)+'</strong> asegurando inventario prioritario en horas pico y evaluando promociones exclusivas en canales digitales.';
+  }
+
+  let resumen='<p style="margin:0 0 8px 0"><strong>Resumen Ejecutivo:</strong> Margen bruto actual: <strong>'+mg.toFixed(1)+'%</strong> | Ticket promedio: <strong>'+fmt(tk)+'</strong>. Producto líder: <strong>'+l1.at(0)+'</strong> ('+fmt(l1.at(1))+'), ciudad principal: <strong>'+l2.at(0)+'</strong> ('+fmt(l2.at(1))+') y segmento top: <strong>'+l3.at(0)+'</strong> ('+fmt(l3.at(1))+').</p>';
+  let tarjetas='<div class="ai-grid">'+
+    '<div class="ai-card"><b style="color:#34d399">'+t1+'</b>'+a1+'</div>'+
+    '<div class="ai-card"><b style="color:#fbbf24">'+t2+'</b>'+a2+'</div>'+
+    '<div class="ai-card"><b style="color:#c084fc">🚀 Expansión y Portafolio</b><strong>Acción recomendada:</strong> '+a3+'</div>'+
+  '</div>';
+  document.getElementById('ai').innerHTML=resumen+tarjetas;
+}
+armar();
+</script>
+</body>
+</html>
